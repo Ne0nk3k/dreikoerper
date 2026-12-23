@@ -1,4 +1,5 @@
 // dreikoerper/kern.js — Rechenkern des Dreikörper-Labors.
+// Mit genau.mjs zusammen „Dreiklang“, der 30-Stellen-Rechenkern von dreikoerper (Name seit Version 1.3.0).
 //
 // Reine Funktionen: kein DOM, kein Zufall, keine Uhr. Dieselbe Datei läuft
 //   - in Node (Prüfbatterie, Suchmaschine),

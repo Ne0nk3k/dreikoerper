@@ -75,7 +75,9 @@ const gross = ladeGross(), gleich111 = m => m.every(x => Math.abs(x - m[0]) < 1e
 const ordner = join(HIER, "ergebnisse");
 for (const datei of readdirSync(ordner).filter(d => d.endsWith(".json") && !d.endsWith("-genau.json") && !d.startsWith("katalogabgleich") && d !== "funde.json")) {
   const lauf = JSON.parse(readFileSync(join(ordner, datei), "utf8"));
-  if (!lauf.funde) continue;
+  // nur Suchläufe (mit Parametern): bekannte-funde.json und eigene-funde.json (seit 16./21.11.2026) haben auch eine
+  // Liste „funde“, aber keine Laufparameter — an ihnen brach das Skript bis 22.12.2026 ab, unbemerkt
+  if (!lauf.funde || !lauf.parameter) continue;
   const m = lauf.parameter.m, offen = lauf.funde.filter(f => !f.bekannt && !f.weitereLage);
   const imAtlas = A.filter(o => o.l < 1e-5 && gleicheForm(o.form, form(m)));
   const tr = offen.map(f => ({ f, ...treffer(m, f.Ts, 2e-6) })).filter(x => x.ja);

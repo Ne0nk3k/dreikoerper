@@ -1,0 +1,357 @@
+{
+ "zweck": "Atlas threebodyorbits.com gegen alle Fortsetzungen der Stabilitätskarte (werkzeug/atlas-karte.mjs --json). Nur Schlüssel des Atlas, Massen und Güte der Treffer; keine Perioden oder Energien des Atlas.",
+ "stand": "2026-12-22",
+ "atlasStand": "2026-12-06",
+ "eichung": {
+  "gefunden": 1314,
+  "listenbahnen": 1349,
+  "zweimalDurchlaufen": [
+   {
+    "atlas": "ic_ic_i_c_1_i_c__0_75",
+    "eintrag": "I.C-1-0.75",
+    "m3": 0.75,
+    "kandidat": false
+   },
+   {
+    "atlas": "ic_ic_i_c_1_i_c__2",
+    "eintrag": "I.C-1-2",
+    "m3": 2,
+    "kandidat": false
+   },
+   {
+    "atlas": "ic_ic_i_c_2_i_c__2",
+    "eintrag": "I.C-2-2",
+    "m3": 2,
+    "kandidat": false
+   },
+   {
+    "atlas": "iic_ic_part2_ii_c_249_i_c__0_5",
+    "eintrag": "II.C-249-0.5",
+    "m3": 0.5,
+    "kandidat": false
+   }
+  ]
+ },
+ "linie": {
+  "ungleich": 63,
+  "aufFortsetzung": 9,
+  "nachQuelle": {
+   "lililiao2021": 7,
+   "titov2012": 2
+  },
+  "beruehrenNeuenBefund": 0
+ },
+ "trennschaerfe": {
+  "trefferGMax": 0.222,
+  "nichtTrefferGMin": 1.638,
+  "nichtTrefferAbstandsverhaeltnis": 59.907
+ },
+ "treffer": [
+  {
+   "atlas": "lililiao2021_z01_0_960_1_1",
+   "quelle": "lililiao2021",
+   "m3": 0.96,
+   "eintrag": "I.B-1-0.75",
+   "g": 0.194,
+   "abstandsverhaeltnis": 1,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.029532,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "lililiao2021_z01_0_960_1_1",
+   "quelle": "lililiao2021",
+   "m3": 0.96,
+   "eintrag": "I.B-1-2",
+   "g": 0.194,
+   "abstandsverhaeltnis": 1,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.030605,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "lililiao2021_z11_0_970_1_1",
+   "quelle": "lililiao2021",
+   "m3": 0.97,
+   "eintrag": "I.B-1-0.75",
+   "g": 0.192,
+   "abstandsverhaeltnis": 1.0001,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.029532,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "lililiao2021_z11_0_970_1_1",
+   "quelle": "lililiao2021",
+   "m3": 0.97,
+   "eintrag": "I.B-1-2",
+   "g": 0.191,
+   "abstandsverhaeltnis": 1.0001,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.030605,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "lililiao2021_z21_0_980_1_1",
+   "quelle": "lililiao2021",
+   "m3": 0.98,
+   "eintrag": "I.B-1-0.75",
+   "g": 0.192,
+   "abstandsverhaeltnis": 0.9998,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.029532,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "lililiao2021_z21_0_980_1_1",
+   "quelle": "lililiao2021",
+   "m3": 0.98,
+   "eintrag": "I.B-1-2",
+   "g": 0.194,
+   "abstandsverhaeltnis": 0.9998,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.030605,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "lililiao2021_z31_0_990_1_1",
+   "quelle": "lililiao2021",
+   "m3": 0.99,
+   "eintrag": "I.B-1-0.75",
+   "g": 0.194,
+   "abstandsverhaeltnis": 0.9999,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.029532,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "lililiao2021_z31_0_990_1_1",
+   "quelle": "lililiao2021",
+   "m3": 0.99,
+   "eintrag": "I.B-1-2",
+   "g": 0.195,
+   "abstandsverhaeltnis": 0.9999,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.030605,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "lililiao2021_z50_1_010_1_1",
+   "quelle": "lililiao2021",
+   "m3": 1.01,
+   "eintrag": "I.B-1-0.75",
+   "g": 0.196,
+   "abstandsverhaeltnis": 0.9996,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.029532,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "lililiao2021_z50_1_010_1_1",
+   "quelle": "lililiao2021",
+   "m3": 1.01,
+   "eintrag": "I.B-1-2",
+   "g": 0.18,
+   "abstandsverhaeltnis": 1,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.030605,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "lililiao2021_z60_1_020_1_1",
+   "quelle": "lililiao2021",
+   "m3": 1.02,
+   "eintrag": "I.B-1-0.75",
+   "g": 0.195,
+   "abstandsverhaeltnis": 0.9994,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.029532,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "lililiao2021_z60_1_020_1_1",
+   "quelle": "lililiao2021",
+   "m3": 1.02,
+   "eintrag": "I.B-1-2",
+   "g": 0.196,
+   "abstandsverhaeltnis": 0.9996,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.030605,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "lililiao2021_z70_1_030_1_1",
+   "quelle": "lililiao2021",
+   "m3": 1.03,
+   "eintrag": "I.B-1-0.75",
+   "g": 0.192,
+   "abstandsverhaeltnis": 0.9998,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.029532,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "lililiao2021_z70_1_030_1_1",
+   "quelle": "lililiao2021",
+   "m3": 1.03,
+   "eintrag": "I.B-1-2",
+   "g": 0.194,
+   "abstandsverhaeltnis": 0.9998,
+   "stuecke": [
+    {
+     "von": 0.959375,
+     "bis": 1.030605,
+     "klasse": "g",
+     "bekannt": true,
+     "familie": "I.B-1-2",
+     "stand": "new"
+    }
+   ],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "titov2012_se097_1_1_0p97",
+   "quelle": "titov2012",
+   "m3": 0.97,
+   "eintrag": "I.A-1-0.5",
+   "g": 0.222,
+   "abstandsverhaeltnis": 1.0042,
+   "stuecke": [],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "titov2012_se097_1_1_0p97",
+   "quelle": "titov2012",
+   "m3": 0.97,
+   "eintrag": "I.A-1-0.75",
+   "g": 0.209,
+   "abstandsverhaeltnis": 1.0028,
+   "stuecke": [],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "titov2012_se087_1_1_0p87",
+   "quelle": "titov2012",
+   "m3": 0.87,
+   "eintrag": "I.A-1-0.5",
+   "g": 0.197,
+   "abstandsverhaeltnis": 1.0044,
+   "stuecke": [],
+   "neuBeruehrt": false
+  },
+  {
+   "atlas": "titov2012_se087_1_1_0p87",
+   "quelle": "titov2012",
+   "m3": 0.87,
+   "eintrag": "I.A-1-0.75",
+   "g": 0.193,
+   "abstandsverhaeltnis": 1.0003,
+   "stuecke": [],
+   "neuBeruehrt": false
+  }
+ ]
+}

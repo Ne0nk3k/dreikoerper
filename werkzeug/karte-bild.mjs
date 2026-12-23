@@ -35,7 +35,9 @@ export function karteSvg(ziel, modus, Z = zahlenAus(ziel)) {
   const liste = liesCsv(join(D, "list-entries.csv")).filter(e => e.status === "continued");
   const stuecke = liesCsv(join(D, "stable-pieces.csv")), kand = liesCsv(join(D, "candidates.csv"));
   const stand = new Map(kand.map(k => [k.entry, k.status]));
-  const art = s => (s.candidate_piece !== "yes" ? "gelistet" : s.class === "c" ? "neu" : "fenster");
+  // ein bekanntes Stück (Spalte known) ist nie „neu“: in einem fremden Katalog gelistet, also grün (seit 1.1.0; in 1.0.0
+  // gab es kein bekanntes Stück der Klasse c, das bekannte Fenster von I.B-1 ist Klasse g und bleibt orange)
+  const art = s => (s.candidate_piece !== "yes" ? "gelistet" : s.class === "c" ? (s.known ? "gelistet" : "neu") : "fenster");
   const proEintrag = new Map(); for (const s of stuecke) { if (!proEintrag.has(s.entry)) proEintrag.set(s.entry, []); proEintrag.get(s.entry).push(s); }
   const massen = [...new Set(liste.map(e => +e.list_mass))].sort((a, b) => a - b);
   // Zeilen: je Listenmasse ein Band, darin nach Reichweite der Fortsetzung (log) absteigend
@@ -91,9 +93,12 @@ export function karteSvg(ziel, modus, Z = zahlenAus(ziel)) {
     t.push(`<line x1="${f(xm)}" y1="${f(yy + 2)}" x2="${f(tx + (rechts ? -4 : 4))}" y2="${f(ty - 10)}" stroke="${F.text2}" stroke-width="1"/>`);
     zeilen.forEach((z, i) => t.push(`<text x="${f(tx)}" y="${f(ty + i * 15)}" ${rechts ? "" : 'text-anchor="end" '}fill="${F.text2}" font-size="12">${esc(z)}</text>`));
   };
-  const eigen = kand.find(k => k.status === "own"), offen = kand.find(k => k.status === "not checkable");
+  // seit 1.1.0 (Antwort der Autoren, werkzeug/li-antwort.mjs): steht der Fall im Katalog, heißt der Hinweis „known“;
+  // ist er nicht im Katalog, ist er ein gewöhnliches neues Stück ohne Hinweis
+  const eigen = kand.find(k => k.status === "own"), offen = kand.find(k => k.status === "not checkable"), bekanntBhh = kand.find(k => k.status === "known" && k.bhh === "possible");
   if (eigen) hinweis(eigen.entry, ["the 1 : 1 : 4 orbit,", "published before (v1.0.0)"], 46, 58);
   if (offen) hinweis(offen.entry, [`${offen.entry}: not checkable`, "(BHH catalogue 2020)"], -70, 64);
+  if (bekanntBhh) hinweis(bekanntBhh.entry, [`${bekanntBhh.entry}: known`, "(BHH catalogue 2020)"], -70, 64);
   t.push("</svg>");
   return { svg: t.join("\n") + "\n", W, H, stand };
 }

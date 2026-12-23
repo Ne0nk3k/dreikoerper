@@ -40,7 +40,14 @@ const lies = p => JSON.parse(readFileSync(p, "utf8"));
 const PR = lies(join(E, "pruefung.json"));
 if (PR.hart.length) stopp(`pruefung.json hat ${PR.hart.length} harte Verstöße — erst node werkzeug/pruefe-alles.mjs --schluss grün`);
 const UE = lies(join(E, "listenfortsetzung.json")), AW = lies(join(E, "listenfortsetzung-auswertung.json"));
-const BFS = lies(join(E, "blinder-fleck-stichprobe.json")), BEKANNT = lies(join(E, "bekannte-funde.json")).funde;
+const BFS = lies(join(E, "blinder-fleck-stichprobe.json")), BKF = lies(join(E, "bekannte-funde.json")), BEKANNT = BKF.funde;
+// Version 1.1.0 (22.11.2026): Antwort der Autoren des BHH-Katalogs zu I.B-3-2 (werkzeug/li-antwort.mjs). Eine private
+// Mitteilung wird nur mit Zustimmung zitiert: ohne „zitieren: true“ entsteht nur ein Entwurf.
+const VERSION = "1.1.0";
+const LI = (BKF.antworten || []).find(a => a.datei === "I.B-3-2") || null;
+if (LI && LI.zitieren !== true && !ENTWURF) stopp(`Antwort zu I.B-3-2 vom ${LI.datum} ohne Zustimmung zum Zitieren (bekannte-funde.json, antworten) — erst mit „node werkzeug/li-antwort.mjs … --zitieren ja“, sonst nur --entwurf`);
+// Atlas gegen alle Fortsetzungen (werkzeug/atlas-karte.mjs --json); fehlt die Datei, steht der Abschnitt dazu nicht
+const ATLAS = existsSync(join(E, "atlas-karte.json")) ? lies(join(E, "atlas-karte.json")) : stopp("ergebnisse/atlas-karte.json fehlt — erst node werkzeug/atlas-karte.mjs --json");
 const K = ladeKern();
 const KAT = ladeKatalog().bahnen.filter(b => b.satz === "ungleich");
 const gleich = (x, y) => Math.abs(x - y) < 1e-9;
@@ -76,7 +83,7 @@ if (existsSync(join(ZIEL, ".git"))) {
   }
 } else if (readdirSync(ZIEL).length) {
   // ein früherer Entwurf ohne Repo: nur löschen, was dieses Skript ablegt
-  const meine = new Set(["README.md", "REVIEW.md", "LICENSE", "CITATION.cff", ".zenodo.json", ".gitignore", "zahlen.mjs", "probe-pruefen.mjs", "kern.js", "genau.mjs", "quellen.mjs"]);
+  const meine = new Set(["README.md", "REVIEW.md", "LICENSE", "CITATION.cff", ".zenodo.json", ".gitignore", "zahlen.mjs", "probe-pruefen.mjs", "unabhaengig_pruefen.py", "kern.js", "genau.mjs", "quellen.mjs"]);
   for (const n of readdirSync(ZIEL)) { const q = join(ZIEL, n);
     if (statSync(q).isDirectory() && (n === "daten" || n === "bilder")) { for (const m of readdirSync(q)) unlinkSync(join(q, m)); }
     else if (meine.has(n)) unlinkSync(q); else stopp(`${ZIEL} enthält ${n}, das nicht von diesem Skript stammt`); }
@@ -196,7 +203,7 @@ for (const k of ["I", "II"]) groesse["forts" + k] = schreibeCsv(`continuations-d
   forts[k]);
 
 // stabile Stücke; Klasse und gelistete Massen aus pruefung.json, für Kandidatenstücke
-const bekanntKurz = wo => /Li, Li & Liao \(2021\)/.test(wo) ? "Li & Li & Liao 2021" : stopp(`bekanntes Stück ohne Kurzform: ${wo}`);
+const bekanntKurz = wo => /Li, Li & Liao \(2021\)/.test(wo) ? "Li & Li & Liao 2021" : /^Li & Liao \(2020\).*BHH-Katalog/.test(wo) ? "Li & Liao 2020 (BHH catalogue)" : stopp(`bekanntes Stück ohne Kurzform: ${wo}`);
 const zeilenStuecke = [];
 for (const d of reihe) for (const st of stueckeVon.get(d)) {
   const k = KAND.get(d), ks = k ? k.stuecke.find(x => gleich(x.von, st.von) && gleich(x.bis, st.bis)) : null;
@@ -229,7 +236,10 @@ const zeilenKand = [];
 for (const d of reihe.filter(d => KAND.has(d))) {
   const k = KAND.get(d); if (!k.bhh) stopp(`${d}: keine BHH-Lage`);
   const anteile = k.bhh.proben.flatMap(p => [p.r1 && p.r1.minAnteil, p.r2 && p.r2.minAnteil]).filter(x => x != null);
-  zeilenKand.push([d, k.familie, k.listenmasse, k.klasse === "bekannt" ? "known" : k.klasse, famKlasse(k.familie), famStand(k.familie), k.stuecke.map(x => `${x.von}–${x.bis}`).join(";"),
+  // „bekannt“ heißt in den öffentlichen Tabellen „known“ — auch in family_class (bis 22.11.2026 nur in class übersetzt;
+  // in 1.0.0 gab es keine ganz bekannte Familie, die Fassung „im Katalog“ von Version 1.1.0 zeigte es)
+  const fk = famKlasse(k.familie);
+  zeilenKand.push([d, k.familie, k.listenmasse, k.klasse === "bekannt" ? "known" : k.klasse, fk === "bekannt" ? "known" : fk, famStand(k.familie), k.stuecke.map(x => `${x.von}–${x.bis}`).join(";"),
     Math.max(...k.stuecke.map(x => x.maxRandNeu)), k.stuecke.some(x => x.wortGewechselt) ? "yes" : "no", bhhWort(k.bhh.urteil), anteile.length ? Math.min(...anteile).toPrecision(3) : ""]);
 }
 groesse.kand = schreibeCsv("candidates.csv", [
@@ -305,6 +315,55 @@ const probeImZiel = (entry, m3) => {
   return p;
 };
 const PROBE = probeImZiel("I.B-1-0.75", "1.227812"), PROBE2 = probeImZiel("I.A-4-0.5", "0.5");
+// Unabhängige Nachrechnung (seit 1.1.0; 22.12.2026, Felix: „schreib das unabhängige prüfprogramm“): karte/
+// unabhaengig_pruefen.py ins Ziel, dort eine Probe mit Python nachrechnen; die Läufe aus ergebnisse/ (je Familie mit
+// neuem Befund die Probe, die ihn trägt, dazu eine Zufallsstichprobe) als daten/independent-check.csv. Jede muss
+// übereinstimmen; „new finding“ muss je Familie mit neuem Befund genau die Probe sein, deren Rand candidates.csv als
+// max_margin_new nennt, an einer Masse ohne Listeneintrag (23.12.2026: vorher prüfte der Bau nur die Anzahl, und in 15
+// Familien war die Probe an der Listenmasse gewählt, wo die Stabilität schon veröffentlicht ist).
+copyFileSync(join(HIER, "karte", "unabhaengig_pruefen.py"), join(ZIEL, "unabhaengig_pruefen.py"));
+const PYTHON = process.env.PYTHON || "python";
+const uT0 = Date.now(), uLauf = spawnSync(PYTHON, ["unabhaengig_pruefen.py", "--probe", "I.B-1-0.75", "1"], { cwd: ZIEL, encoding: "utf8", timeout: 1800000 });
+if (uLauf.status !== 0 || !/AGREES/.test(uLauf.stdout || "")) stopp("unabhaengig_pruefen.py im Ziel stimmt nicht (I.B-1-0.75 bei 1):\n" + ((uLauf.stdout || "") + (uLauf.stderr || "") + (uLauf.error ? String(uLauf.error) : "")).slice(-1500));
+const UNABH_PROBE = { entry: "I.B-1-0.75", m3: "1", sekunden: (Date.now() - uT0) / 1000 };
+console.log(`Unabhängige Nachrechnung im Ziel (Python): I.B-1-0.75 bei 1 stimmt (${UNABH_PROBE.sekunden.toFixed(0)} s)`);
+const csvLies = p => { const z = readFileSync(p, "utf8").split(/\r?\n/).filter(x => x && !x.startsWith("#")), k = z[0].split(","); return z.slice(1).map(l => { const f = l.split(","); return Object.fromEntries(k.map((n, i) => [n, f[i] ?? ""])); }); };
+const UNABH = [];
+for (const [datei, auswahl] of [["unabhaengig-neue-befunde.csv", "new finding"], ["unabhaengig-zufall.csv", "random sample"]]) {
+  const p = join(E, datei); if (!existsSync(p)) stopp(`ergebnisse/${datei} fehlt — erst python karte/unabhaengig_pruefen.py laufen lassen (AUFGABEN.md)`);
+  for (const z of csvLies(p)) UNABH.push({ ...z, auswahl });
+}
+if (UNABH.some(z => !("difference_step" in z))) stopp("unabhängige Nachrechnung: Ergebnisdateien einer älteren Fassung des Programms (ohne difference_step)");
+if (UNABH.some(z => z.agrees !== "yes")) stopp("unabhängige Nachrechnung: nicht übereinstimmend:\n  " + UNABH.filter(z => z.agrees !== "yes").map(z => `${z.entry} bei ${z.m3}: ${z.agrees}`).join("\n  "));
+const famVon = new Map(zeilenKand.map(z => [z[0], { familie: z[1], stand: z[5] }]));
+const uNeu = UNABH.filter(z => z.auswahl === "new finding"), uFam = new Set(uNeu.map(z => famVon.get(z.entry)?.familie));
+const nNeuFamilien = new Set(zeilenKand.filter(z => z[5] === "new").map(z => z[1])).size;
+if (uNeu.some(z => famVon.get(z.entry)?.stand !== "new") || uFam.size !== uNeu.length || uFam.size !== nNeuFamilien) stopp(`unabhängige Nachrechnung: „new finding“ hat ${uNeu.length} Proben in ${uFam.size} Familien, neue Familien ${nNeuFamilien}`);
+const listenMassen = new Map(zeilenListe.map(z => [z[0], String(z[10] || "").split(";").filter(Boolean).map(x => parseFloat(x))]));
+const famMaxNeu = new Map();
+for (const z of zeilenKand) if (z[5] === "new") famMaxNeu.set(z[1], Math.max(famMaxNeu.get(z[1]) ?? -Infinity, +z[7]));
+const traegtNicht = uNeu.filter(z => (listenMassen.get(z.entry) || []).some(g => Math.abs(g - +z.m3) < 1e-9) || +z.margin_table !== famMaxNeu.get(famVon.get(z.entry).familie));
+if (traegtNicht.length) stopp(`unabhängige Nachrechnung: ${traegtNicht.length} „new finding“-Proben tragen den Befund nicht (an einer Listenmasse, oder Rand ≠ max_margin_new): ${traegtNicht.map(z => `${z.entry} bei ${z.m3}`).join(", ")}`);
+const UNABH_SPALTEN = ["entry", "m3", "selection", "verdict", "s1", "s2", "im_s", "margin", "difference_step", "step_change", "return_distance", "energy_drift", "seconds"];
+schreibeCsv("independent-check.csv", [
+  "Independent re-computation of selected probes by unabhaengig_pruefen.py (Python, standard library only), written from the description in README.md",
+  "without the project's integrator: decimal floating point with 50 digits, Bulirsch-Stoer integration (Stoermer rule, extrapolation in h^2, step tolerance 1e-40),",
+  "monodromy matrix from central differences of 24 shifted orbits (difference step 1e-13; where the margin is below 1e-11, also with step 2e-13, both combined into the five-point formula of fourth order).",
+  "Same author as the project (an AI session): it catches programming and precision errors of one implementation, not a misunderstanding both share.",
+  "selection: new finding (for every family with a new finding, the probe that carries it: its stable probe with the largest margin at a mass where no list has",
+  "the orbit, max_margin_new in candidates.csv) or random sample (seed 1). verdict, s1, s2, im_s, margin: as defined in probes-30digit.csv, computed independently.",
+  "Every row agrees with probes-30digit.csv: same verdict; indices and margin to 1e-12 relative to max(1, |s|); where the margin decides the verdict, also to a",
+  "tenth of its distance from the uncertainty (1e-15). difference_step: 1e-13, or 1e-13 and 2e-13 for the five-point formula; step_change: change of the margin between the two.",
+  "return_distance: largest difference of the 12 coordinates after one period from the printed digits. energy_drift: change of the energy over one period."],
+  UNABH_SPALTEN, UNABH.map(z => [z.entry, z.m3, z.auswahl, z.verdict_independent, z.s1, z.s2, z.im_s, z.margin, z.difference_step, z.step_change, z.return_distance, z.energy_drift, z.seconds]));
+const uFein = UNABH.filter(z => z.difference_step !== "1e-13"), uHaar = UNABH.filter(z => z.verdict_table !== "boundary" && Math.abs(+z.margin_table) < 1e-6);
+const unabh = { n: UNABH.length, neu: uNeu.length, zufall: UNABH.length - uNeu.length, probe: UNABH_PROBE, kernstundenNeu: uNeu.reduce((s, z) => s + +z.seconds, 0) / 3600,
+  verfeinert: uFein.length, maxAenderung: Math.max(...uFein.map(z => +z.step_change)),
+  maxAbwRand: Math.max(...UNABH.map(z => Math.abs(+z.margin - +z.margin_table))),
+  haar: uHaar.length, haarRelAbw: Math.max(...uHaar.map(z => Math.abs(+z.margin - +z.margin_table) / Math.abs(+z.margin_table))),
+  maxRueckkehr: Math.max(...UNABH.map(z => +z.return_distance)), maxDrift: Math.max(...UNABH.map(z => +z.energy_drift)),
+  urteile: UNABH.reduce((o, z) => ((o[z.verdict_independent] = (o[z.verdict_independent] || 0) + 1), o), {}) };
+console.log(`Unabhängige Nachrechnung: ${unabh.n} Proben stimmen (${unabh.neu} neue Befunde, ${unabh.zufall} Stichprobe), Urteile ${JSON.stringify(unabh.urteile)}`);
 // BHH-Startlage der Familien A und B (werkzeug/bhh-familien-ab.mjs), für den Absatz zum Begleitdatensatz
 const AB = lies(join(E, "bhh-lage-familien-ab.json")), abF = Object.values(AB.familien);
 const ab = { familien: AB.familien, kleinster: Math.min(...abF.map(f => f.kleinsterAnteil)), groesster: Math.max(...abF.map(f => f.groessterAnteil)) };
@@ -325,14 +384,14 @@ for (const k of PR.kandidaten) {
 for (const k of PR.kandidaten) if (wegenV.has(k.familie) && k.stuecke.flatMap(s => s.gelistetIn).some(x => /\(S[);]/.test(x) || /Portegies/.test(x))) wegenV.delete(k.familie);
 const vas = { stabil: PR.zahlen.eichungVasiljevic.zugeordnetStabil, familien: wegenV.size };
 console.log(`Vasiljević u. a. 2023: ${vas.stabil} Listenbahnen stabil (laut Atlas); ${vas.familien} Familien nur deshalb Klasse a`);
-writeFileSync(join(ZIEL, "README.md"), readme(Z, PR, { doi: DOI, probe: PROBE, probe2: PROBE2, ab, naehe, vas, zahlenSekunden }));
-writeFileSync(join(ZIEL, "REVIEW.md"), review(Z, { naehe, vas }));
-const { cff, zenodo } = zitat(Z, { doi: DOI });
+writeFileSync(join(ZIEL, "README.md"), readme(Z, PR, { doi: DOI, probe: PROBE, probe2: PROBE2, ab, naehe, vas, zahlenSekunden, version: VERSION, li: LI, atlas: ATLAS, unabh }));
+writeFileSync(join(ZIEL, "REVIEW.md"), review(Z, { naehe, vas, li: LI }));
+const { cff, zenodo } = zitat(Z, { doi: DOI, version: VERSION, li: LI, unabh });
 writeFileSync(join(ZIEL, "CITATION.cff"), cff); writeFileSync(join(ZIEL, ".zenodo.json"), zenodo);
 writeFileSync(join(ZIEL, "LICENSE"), readFileSync(join(HIER, "oeffentlich", "LICENSE"), "utf8").replace(/The results and the data package \(ergebnisse\/, fundbericht\/\)[\s\S]*$/,
   "The data, figures and text of this repository (daten/, bilder/, README.md, REVIEW.md) are licensed\nunder Creative Commons Attribution 4.0 International (CC BY 4.0):\nhttps://creativecommons.org/licenses/by/4.0/\n"));
 if (!/CC BY 4\.0/.test(readFileSync(join(ZIEL, "LICENSE"), "utf8"))) stopp("LICENSE: der Absatz zu CC BY 4.0 fehlt (Vorlage oeffentlich/LICENSE geändert?)");
-writeFileSync(join(ZIEL, ".gitignore"), "node_modules/\n");
+writeFileSync(join(ZIEL, ".gitignore"), "node_modules/\n__pycache__/\n");
 
 /* ── 5. Abnahme im Ziel ── */
 const alle = []; (function geh(d) { for (const x of readdirSync(d)) { if (x === ".git") continue; const p = join(d, x); statSync(p).isDirectory() ? geh(p) : alle.push(p); } })(ZIEL);
@@ -346,7 +405,7 @@ if (fremd.length) stopp(`${fremd.length} Zahlen der Liste von Li, Jing & Liao im
 // nicht im Muster, weil dieses Skript selbst öffentlich ist (Hauptrepo ab v1.2.0)
 const SPUR = /ablage|AUFGABEN|GRENZEN\.md|mail-an|pruefbericht|Wächter|Waechter|Leitstand|\bPeter\b|\bFrank\b/i;
 for (const p of alle.filter(p => !/[\\/](kern\.js|genau\.mjs|quellen\.mjs)$/.test(p) && !/\.png$/.test(p))) { const m = readFileSync(p, "utf8").match(SPUR); if (m) stopp(`interne Spur „${m[0]}“ in ${p}`); }
-const op = spawnSync(process.execPath, [join(HIER, "werkzeug", "oeffentlich-pruefen.mjs"), ZIEL, "--muss", "README.md,REVIEW.md,LICENSE,CITATION.cff,.zenodo.json,.gitignore,zahlen.mjs,probe-pruefen.mjs,kern.js,genau.mjs,quellen.mjs,bilder/stability-map-light.svg,bilder/stability-map-light.png,daten/probes-30digit.csv"], { encoding: "utf8" });
+const op = spawnSync(process.execPath, [join(HIER, "werkzeug", "oeffentlich-pruefen.mjs"), ZIEL, "--muss", "README.md,REVIEW.md,LICENSE,CITATION.cff,.zenodo.json,.gitignore,zahlen.mjs,probe-pruefen.mjs,unabhaengig_pruefen.py,daten/independent-check.csv,kern.js,genau.mjs,quellen.mjs,bilder/stability-map-light.svg,bilder/stability-map-light.png,daten/probes-30digit.csv"], { encoding: "utf8" });
 console.log((op.stdout || "").trim().split("\n").slice(-6).join("\n"));
 if (op.status !== 0) stopp("oeffentlich-pruefen: NICHT veröffentlichen");
 console.log(`Nähe zu den Listenwerten: ${naehe.n} Bahnen, |Δa| ≤ ${naehe.maxA.toExponential(1)}, |Δb| ≤ ${naehe.maxB.toExponential(1)}, |ΔT|/T ≤ ${naehe.maxRelT.toExponential(1)}; gerundet anders bei ${naehe.rundungAnders}`);

@@ -142,7 +142,10 @@ const kandidaten = { eintraege: KAND.length, familien: famK.size, gleichesWortPa
   nichtPruefbarFamilien: famStatus("not checkable"), neu: neu.length, proKlasse, nurHaaresbreite: neu.filter(f => famMax(f) < 1e-6).length,
   neuRandBis: { "1e-12": neu.filter(f => famMax(f) <= 1e-12).length, "1e-9": neu.filter(f => famMax(f) <= 1e-9).length, "1e-6": neu.filter(f => famMax(f) <= 1e-6).length },
   mitWortwechsel: KAND.filter(k => k.word_changed === "yes").length, bhh,
-  bekannteStuecke: STUECKE.filter(s => s.known).length };
+  bekannteStuecke: STUECKE.filter(s => s.known).length,
+  // seit 1.1.0: welche Familien bekannt sind, welche Einträge die BHH-Startlage erreichen, bekannte Stücke je Quelle
+  bekanntFamilien: famStatus("known"), bhhMoeglich: KAND.filter(k => k.bhh === "possible").map(k => k.entry),
+  bekannteStueckeNach: STUECKE.filter(s => s.known).reduce((o, s) => ({ ...o, [s.known]: (o[s.known] || 0) + 1 }), {}) };
 
 // ── blinder Fleck: Ziehungsrahmen neu, Stichprobe neu gezogen, Lage gegenüber der Karte ──
 const mulberry32 = saat => { let a = saat | 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };

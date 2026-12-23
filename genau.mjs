@@ -1,4 +1,5 @@
 // dreikoerper/genau.mjs — Nachprüfung in erhöhter Genauigkeit.
+// Mit kern.js zusammen „Dreiklang“, der 30-Stellen-Rechenkern von dreikoerper (Name seit Version 1.3.0).
 //
 // Doppelte Genauigkeit trägt eine Bahn nur so weit, wie 1e-16 mal ihre
 // Empfindlichkeit reicht; bei engen Begegnungen ist bei 1e-7 Schluss
