@@ -359,6 +359,7 @@ schreibeCsv("independent-check.csv", [
 const uFein = UNABH.filter(z => z.difference_step !== "1e-13"), uHaar = UNABH.filter(z => z.verdict_table !== "boundary" && Math.abs(+z.margin_table) < 1e-6);
 const unabh = { n: UNABH.length, neu: uNeu.length, zufall: UNABH.length - uNeu.length, probe: UNABH_PROBE, kernstundenNeu: uNeu.reduce((s, z) => s + +z.seconds, 0) / 3600,
   verfeinert: uFein.length, maxAenderung: Math.max(...uFein.map(z => +z.step_change)),
+  maxBei: uFein.reduce((a, z) => (!a || +z.step_change > +a.step_change ? z : a), null),
   maxAbwRand: Math.max(...UNABH.map(z => Math.abs(+z.margin - +z.margin_table))),
   haar: uHaar.length, haarRelAbw: Math.max(...uHaar.map(z => Math.abs(+z.margin - +z.margin_table) / Math.abs(+z.margin_table))),
   maxRueckkehr: Math.max(...UNABH.map(z => +z.return_distance)), maxDrift: Math.max(...UNABH.map(z => +z.energy_drift)),
